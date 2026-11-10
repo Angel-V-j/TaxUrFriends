@@ -8,7 +8,6 @@ public class TranMapper {
         return new TranEntity(tran.getId(),
                 tran.getUserId(),
                 tran.getSubId(),
-                tran.getAmount(),
                 tran.getIsBilling(),
                 tran.getDate(),
                 tran.getDescription());
@@ -18,7 +17,6 @@ public class TranMapper {
         return new Transaction(entity.getId(),
                 entity.getOwnerId(),
                 entity.getSubId(),
-                entity.getAmount(),
                 entity.getIsBilling(),
                 entity.getDate(),
                 entity.getDescription());

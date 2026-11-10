@@ -1,19 +1,17 @@
 package com.taxurfriends.domain.model;
 
 public class Transaction {
-    private String id;
-    private String userId;
-    private String subId;
-    private int amount;
+    private final String id;
+    private final String userId;
+    private final String subId;
     private boolean isBilling;
     private long date;
     private String description;
 
-    public Transaction(String id, String userId, String subId, int amount, boolean isBilling, long date, String description) {
+    public Transaction(String id, String userId, String subId, boolean isBilling, long date, String description) {
         this.id = id;
         this.userId = userId;
         this.subId = subId;
-        this.amount = amount;
         this.isBilling = isBilling;
         this.date = date;
         this.description = description;
@@ -23,32 +21,12 @@ public class Transaction {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
-
     public String getSubId() {
         return subId;
-    }
-
-    public void setSubId(String subId) {
-        this.subId = subId;
-    }
-
-    public int getAmount() {
-        return amount;
-    }
-
-    public void setAmount(int amount) {
-        this.amount = amount;
     }
 
     public boolean getIsBilling() {

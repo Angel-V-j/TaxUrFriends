@@ -2,9 +2,9 @@ package com.taxurfriends.domain.model;
 
 public class Subscription {
 
-    private String id;
-    private String userId;
-    private String personId;
+    private final String id;
+    private final String userId;
+    private final String personId;
     private int amount;
     private int billPeriod;
     private PeriodType perType;
@@ -28,24 +28,13 @@ public class Subscription {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
 
     public String getPersonId() {
         return personId;
-    }
-
-    public void setPersonId(String personId) {
-        this.personId = personId;
     }
 
     public int getAmount() {
@@ -60,8 +49,8 @@ public class Subscription {
         return billPeriod;
     }
 
-    public void setBillPeriod(int billPeriod) {
-        this.billPeriod = billPeriod;
+    public void setBillPeriod(int period) {
+        this.billPeriod = period;
     }
 
     public PeriodType getPerType() {
@@ -76,16 +65,16 @@ public class Subscription {
         return nextDate;
     }
 
-    public void setNextDate(long nextDate) {
-        this.nextDate = nextDate;
+    public void setNextDate(long date) {
+        this.nextDate = date;
     }
 
     public long getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(long startDate) {
-        this.startDate = startDate;
+    public void setStartDate(long date) {
+        this.startDate = date;
     }
 
     public boolean isActive() {

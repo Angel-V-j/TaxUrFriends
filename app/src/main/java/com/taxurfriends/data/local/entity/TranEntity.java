@@ -42,7 +42,7 @@ public class TranEntity {
     private String description;
 
     public TranEntity(@NonNull String id, @NonNull String ownerId, @NonNull String subId,
-                      int amount, boolean isBilling, long date, String description) {
+                      boolean isBilling, long date, String description) {
         this.id = id;
         this.ownerId = ownerId;
         this.subId = subId;

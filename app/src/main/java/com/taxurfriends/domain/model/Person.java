@@ -1,8 +1,8 @@
 package com.taxurfriends.domain.model;
 
 public class Person {
-    private String id;
-    private String userId;
+    private final String id;
+    private final String userId;
     private String name;
     private String info;
 
@@ -17,16 +17,8 @@ public class Person {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getUserId() {
         return userId;
-    }
-
-    public void setUserId(String userId) {
-        this.userId = userId;
     }
 
     public String getName() {
