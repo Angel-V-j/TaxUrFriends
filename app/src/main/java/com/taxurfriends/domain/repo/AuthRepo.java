@@ -6,7 +6,6 @@ public interface AuthRepo {
     User observeCurrUser();
     User offlineRegister(String name, String email);
     User restoreLocalProfile();
-    void
-    login(String name, String email);
+    void login(String name, String email);
     void logout();
 }

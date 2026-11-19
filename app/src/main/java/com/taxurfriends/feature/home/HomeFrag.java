@@ -26,7 +26,6 @@ import java.util.List;
 
 public class HomeFrag extends Fragment {
     private static final String ARG_OWNER_ID = "owner_id";
-
     private TextView statusText;
     private ListView peopleList;
     private ArrayAdapter<String> peopleAdapter;

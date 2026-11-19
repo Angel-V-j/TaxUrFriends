@@ -3,11 +3,12 @@ package com.taxurfriends.domain.repo;
 import androidx.lifecycle.LiveData;
 
 import com.taxurfriends.domain.model.Person;
+import com.taxurfriends.util.Callback;
 
 import java.util.List;
 
 public interface PersonRepo {
     LiveData<List<Person>> observeByOwner(String userId);
-    void save(Person person);
-    void del(String personId);
+    void save(Person person, Callback callback);
+    void del(String personId, Callback callback);
 }

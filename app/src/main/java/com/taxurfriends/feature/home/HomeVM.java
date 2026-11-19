@@ -27,9 +27,8 @@ public class HomeVM extends ViewModel {
     }
 
     public void init() {
-        if (initialized) {
+        if (initialized)
             return;
-        }
         initialized = true;
 
         peopleSource = personRepo.observeByOwner(ownerId);
@@ -41,9 +40,8 @@ public class HomeVM extends ViewModel {
     public void retryLoading() {
         state.setValue(HomeState.loading());
 
-        if (peopleSource != null) {
+        if (peopleSource != null)
             state.removeSource(peopleSource);
-        }
 
         initialized = false;
         init();

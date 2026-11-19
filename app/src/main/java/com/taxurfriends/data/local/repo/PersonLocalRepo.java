@@ -9,6 +9,7 @@ import com.taxurfriends.data.local.dao.PersonDao;
 import com.taxurfriends.data.local.mapper.PersonMapper;
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
+import com.taxurfriends.util.Callback;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -34,12 +35,22 @@ public class PersonLocalRepo implements PersonRepo {
     }
 
     @Override
-    public void save(Person person) {
-        executor.execute(() -> personDao.save(toEntity(person)));
+    public void save(Person person, Callback callback) {
+        try {
+            executor.execute(() -> personDao.save(toEntity(person)));
+            callback.onSuccess("Person was successfully saved!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 
     @Override
-    public void del(String personId) {
-        executor.execute(() -> personDao.delById(personId));
+    public void del(String personId, Callback callback) {
+        try {
+            executor.execute(() -> personDao.delById(personId));
+            callback.onSuccess("Person was successfully deleted!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 }

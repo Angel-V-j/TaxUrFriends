@@ -9,6 +9,7 @@ import com.taxurfriends.data.local.dao.TranDao;
 import com.taxurfriends.data.local.mapper.TranMapper;
 import com.taxurfriends.domain.model.Transaction;
 import com.taxurfriends.domain.repo.TranRepo;
+import com.taxurfriends.util.Callback;
 
 import java.util.Collections;
 import java.util.List;
@@ -45,12 +46,22 @@ public class TranLocalRepo implements TranRepo {
     }
 
     @Override
-    public void save(Transaction tran) {
-        executor.execute(() -> tranDao.save(toEntity(tran)));
+    public void save(Transaction tran, Callback callback) {
+        try {
+            executor.execute(() -> tranDao.save(toEntity(tran)));
+            callback.onSuccess("Transaction was saved Successfully!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 
     @Override
-    public void del(String tranId) {
-        executor.execute(() -> tranDao.delById(tranId));
+    public void del(String tranId, Callback callback) {
+        try {
+            executor.execute(() -> tranDao.delById(tranId));
+            callback.onSuccess("Transaction was deleted Successfully!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 }

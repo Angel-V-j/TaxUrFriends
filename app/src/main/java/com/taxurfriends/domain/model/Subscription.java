@@ -2,15 +2,17 @@ package com.taxurfriends.domain.model;
 
 public class Subscription {
 
-    private final String id;
-    private final String userId;
-    private final String personId;
+    private String id;
+    private String userId;
+    private String personId;
     private int amount;
     private int billPeriod;
     private PeriodType perType;
     private long nextDate;
     private long startDate;
     private boolean isActive;
+
+    public Subscription() {}
 
     public Subscription(String id, String userId, String personId, int amount, int billPeriod, PeriodType perType, long nextDate, long startDate, boolean isActive) {
         this.id = id;

@@ -9,6 +9,7 @@ import com.taxurfriends.data.local.dao.SubDao;
 import com.taxurfriends.data.local.mapper.SubMapper;
 import com.taxurfriends.domain.model.Subscription;
 import com.taxurfriends.domain.repo.SubRepo;
+import com.taxurfriends.util.Callback;
 
 import java.util.Collections;
 import java.util.List;
@@ -45,12 +46,22 @@ public class SubLocalRepo implements SubRepo {
     }
 
     @Override
-    public void save(Subscription sub) {
-        executor.execute(() -> subDao.save(toEntity(sub)));
+    public void save(Subscription sub, Callback callback) {
+        try {
+            executor.execute(() -> subDao.save(toEntity(sub)));
+            callback.onSuccess("Subscription was saved successfully!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 
     @Override
-    public void del(String subsId) {
-        executor.execute(() -> subDao.delById(subsId));
+    public void del(String subsId, Callback callback) {
+        try {
+            executor.execute(() -> subDao.delById(subsId));
+            callback.onSuccess("Subscription was deleted successfully!");
+        } catch (Exception e) {
+            callback.onError(e);
+        }
     }
 }

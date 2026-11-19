@@ -1,11 +1,12 @@
 package com.taxurfriends.domain.model;
 
 public class Person {
-    private final String id;
-    private final String userId;
+    private String id;
+    private String userId;
     private String name;
     private String info;
 
+    public Person() {}
     public Person(String id, String userId, String name, String info) {
         this.id = id;
         this.userId = userId;

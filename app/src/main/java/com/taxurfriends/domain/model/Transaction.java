@@ -1,13 +1,16 @@
 package com.taxurfriends.domain.model;
 
+import com.taxurfriends.data.local.mapper.TranMapper;
+
 public class Transaction {
-    private final String id;
-    private final String userId;
-    private final String subId;
+    private String id;
+    private String userId;
+    private String subId;
     private boolean isBilling;
     private long date;
     private String description;
 
+    public Transaction() {}
     public Transaction(String id, String userId, String subId, boolean isBilling, long date, String description) {
         this.id = id;
         this.userId = userId;
