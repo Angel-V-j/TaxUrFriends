@@ -36,21 +36,25 @@ public class PersonLocalRepo implements PersonRepo {
 
     @Override
     public void save(Person person, Callback callback) {
-        try {
-            executor.execute(() -> personDao.save(toEntity(person)));
-            callback.onSuccess("Person was successfully saved!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                personDao.save(toEntity(person));
+                callback.onSuccess("Person was saved successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 
     @Override
     public void del(String personId, Callback callback) {
-        try {
-            executor.execute(() -> personDao.delById(personId));
-            callback.onSuccess("Person was successfully deleted!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                personDao.delById(personId);
+                callback.onSuccess("Person was deleted successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 }

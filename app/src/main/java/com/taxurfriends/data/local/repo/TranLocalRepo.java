@@ -47,21 +47,25 @@ public class TranLocalRepo implements TranRepo {
 
     @Override
     public void save(Transaction tran, Callback callback) {
-        try {
-            executor.execute(() -> tranDao.save(toEntity(tran)));
-            callback.onSuccess("Transaction was saved Successfully!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                tranDao.save(toEntity(tran));
+                callback.onSuccess("Transaction was saved Successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 
     @Override
     public void del(String tranId, Callback callback) {
-        try {
-            executor.execute(() -> tranDao.delById(tranId));
-            callback.onSuccess("Transaction was deleted Successfully!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                tranDao.delById(tranId);
+                callback.onSuccess("Transaction was deleted Successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 }

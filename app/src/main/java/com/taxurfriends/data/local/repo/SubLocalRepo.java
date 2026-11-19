@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import com.taxurfriends.data.local.dao.SubDao;
+import com.taxurfriends.data.local.mapper.PersonMapper;
 import com.taxurfriends.data.local.mapper.SubMapper;
 import com.taxurfriends.domain.model.Subscription;
 import com.taxurfriends.domain.repo.SubRepo;
@@ -47,21 +48,25 @@ public class SubLocalRepo implements SubRepo {
 
     @Override
     public void save(Subscription sub, Callback callback) {
-        try {
-            executor.execute(() -> subDao.save(toEntity(sub)));
-            callback.onSuccess("Subscription was saved successfully!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                subDao.save(toEntity(sub));
+                callback.onSuccess("Subscription was saved successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 
     @Override
     public void del(String subsId, Callback callback) {
-        try {
-            executor.execute(() -> subDao.delById(subsId));
-            callback.onSuccess("Subscription was deleted successfully!");
-        } catch (Exception e) {
-            callback.onError(e);
-        }
+        executor.execute(() -> {
+            try {
+                subDao.delById(subsId);
+                callback.onSuccess("Subscription was deleted successfully!");
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
     }
 }
