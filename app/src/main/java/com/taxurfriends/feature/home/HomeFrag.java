@@ -75,10 +75,7 @@ public class HomeFrag extends Fragment {
         }
 
         LocalDB database = LocalDB.getInstance(requireContext());
-        PersonRepo personRepo = new PersonLocalRepo(
-                database.personDao(),
-                database.getQueryExecutor()
-        );
+        PersonRepo personRepo = new PersonLocalRepo(database.personDao(), database.getQueryExecutor());
 
         HomeVMFactory factory = new HomeVMFactory(personRepo, ownerId);
         HomeVM viewModel = new ViewModelProvider(this, factory).get(HomeVM.class);

@@ -2,30 +2,24 @@ package com.taxurfriends.feature.person.create;
 
 import static com.taxurfriends.util.IdGen.genId;
 
-import android.health.connect.datatypes.StepsCadenceRecord;
-
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.taxurfriends.domain.model.Person;
-import com.taxurfriends.domain.model.Subscription;
 import com.taxurfriends.domain.repo.PersonRepo;
-import com.taxurfriends.feature.home.HomeVM;
 import com.taxurfriends.util.Callback;
 import com.taxurfriends.util.OperationStatus;
 
-import java.util.Objects;
-
 public class AddPersonVM extends ViewModel {
-    private final MediatorLiveData<AddPerState> state;
+    private final MutableLiveData<AddPerState> state;
     private final PersonRepo personRepo;
     private final String ownerId;
 
     public AddPersonVM(PersonRepo personRepo, String ownerId) {
         this.personRepo = personRepo;
         this.ownerId = ownerId;
-        state = new MediatorLiveData<>();
+        state = new MutableLiveData<>();
         state.setValue(AddPerState.idle());
     }
 
@@ -52,12 +46,12 @@ public class AddPersonVM extends ViewModel {
         personRepo.save(tempPerson, new Callback() {
             @Override
             public void onSuccess(String s) {
-                state.setValue(AddPerState.success(tempPerson));
+                state.postValue(AddPerState.success(tempPerson, s));
             }
 
             @Override
             public void onError(Exception e) {
-                state.setValue(AddPerState.error(tempPerson, name, info));
+                state.postValue(AddPerState.error(tempPerson, name, info, e.getMessage()));
             }
         });
     }
@@ -75,32 +69,50 @@ public class AddPersonVM extends ViewModel {
         private final Person person;
         private final String name;
         private final String info;
+        private final String resultMessage;
 
-        private AddPerState(OperationStatus status, Person person, String name, String info) {
+        private AddPerState(OperationStatus status) {
+            this.status = status;
+            this.person = null;
+            this.name = "";
+            this.info = "";
+            this.resultMessage = "";
+        }
+
+        private AddPerState(OperationStatus status, String name, String info) {
+            this.status = status;
+            this.name = name;
+            this.info = info;
+            this.person = null;
+            this.resultMessage = "";
+        }
+
+        private AddPerState(OperationStatus status, Person person, String name, String info, String resultMessage) {
             this.status = status;
             this.person = person;
             this.name = name;
             this.info = info;
+            this.resultMessage = resultMessage;
         }
 
         public static AddPerState idle() {
-            return new AddPerState(OperationStatus.IDLE, null, "", "");
+            return new AddPerState(OperationStatus.IDLE);
         }
 
         public static AddPerState idle(String name, String info) {
-            return new AddPerState(OperationStatus.IDLE, null, name, info);
+            return new AddPerState(OperationStatus.IDLE, name, info);
         }
 
         public static AddPerState loading(String name, String info) {
-            return new AddPerState(OperationStatus.LOADING, null, name, info);
+            return new AddPerState(OperationStatus.LOADING, name, info);
         }
 
-        public static AddPerState success(Person person) {
-            return new AddPerState(OperationStatus.SUCCESS, person, person.getName(), person.getInfo());
+        public static AddPerState success(Person person, String resultMessage) {
+            return new AddPerState(OperationStatus.SUCCESS, person, person.getName(), person.getInfo(), resultMessage);
         }
 
-        public static AddPerState error(Person person, String name, String info) {
-            return new AddPerState(OperationStatus.ERROR, person, name, info);
+        public static AddPerState error(Person person, String name, String info, String resultMessage) {
+            return new AddPerState(OperationStatus.ERROR, person, name, info, resultMessage);
         }
 
         public OperationStatus getStatus() {
@@ -117,6 +129,9 @@ public class AddPersonVM extends ViewModel {
 
         public String getInfo() {
             return info;
+        }
+        public String getResultMessage() {
+            return resultMessage;
         }
     }
 }

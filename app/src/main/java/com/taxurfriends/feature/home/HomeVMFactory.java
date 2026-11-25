@@ -13,7 +13,6 @@ public class HomeVMFactory extends BaseVMFactory<HomeVM> {
         this.ownerId = ownerId;
     }
 
-
     @Override
     protected HomeVM createViewModel() {
         return new HomeVM(personRepo, ownerId);
