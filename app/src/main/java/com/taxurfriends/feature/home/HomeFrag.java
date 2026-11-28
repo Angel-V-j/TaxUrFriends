@@ -19,7 +19,8 @@ import com.taxurfriends.data.local.LocalDB;
 import com.taxurfriends.data.local.repo.PersonLocalRepo;
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
-import com.taxurfriends.util.OperationStatus;
+import com.taxurfriends.feature.person.create.AddPersonFrag;
+import com.taxurfriends.common.OperationStatus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +54,11 @@ public class HomeFrag extends Fragment {
         peopleList = view.findViewById(R.id.people_list);
         Button addPersonButton = view.findViewById(R.id.add_person_button);
 
+        String ownerId = requireArguments().getString(ARG_OWNER_ID);
+        if (ownerId == null || ownerId.trim().isEmpty()) {
+            throw new IllegalStateException("HomeFrag requires an owner ID");
+        }
+
         peopleAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_list_item_1,
@@ -66,13 +72,12 @@ public class HomeFrag extends Fragment {
         });
 
         addPersonButton.setOnClickListener(v -> {
-            // TODO Open AddPersonFragment.
+            AddPersonFrag fragment = AddPersonFrag.newInstance(ownerId);
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, fragment) //TODO Направи Activity с fragment_container
+                    .addToBackStack("home_to_add_person")
+                    .commit();
         });
-
-        String ownerId = requireArguments().getString(ARG_OWNER_ID);
-        if (ownerId == null || ownerId.trim().isEmpty()) {
-            throw new IllegalStateException("HomeFrag requires an owner ID");
-        }
 
         LocalDB database = LocalDB.getInstance(requireContext());
         PersonRepo personRepo = new PersonLocalRepo(database.personDao(), database.getQueryExecutor());

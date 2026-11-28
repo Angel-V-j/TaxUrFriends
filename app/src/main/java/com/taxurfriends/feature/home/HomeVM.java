@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
-import com.taxurfriends.util.OperationStatus;
+import com.taxurfriends.common.OperationStatus;
 
 import java.util.Collections;
 import java.util.List;
