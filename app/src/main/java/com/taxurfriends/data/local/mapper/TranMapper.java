@@ -7,8 +7,10 @@ public class TranMapper {
     public static TranEntity toEntity(Transaction tran) {
         return new TranEntity(tran.getId(),
                 tran.getUserId(),
+                tran.getPersonId(),
                 tran.getSubId(),
-                tran.getIsBilling(),
+                tran.getAmount(),
+                tran.getBillingType(),
                 tran.getDate(),
                 tran.getDescription());
     }
@@ -16,8 +18,10 @@ public class TranMapper {
     public static Transaction toDomain(TranEntity entity) {
         return new Transaction(entity.getId(),
                 entity.getOwnerId(),
+                entity.getPersonId(),
                 entity.getSubId(),
-                entity.getIsBilling(),
+                entity.getAmount(),
+                entity.getBillingType(),
                 entity.getDate(),
                 entity.getDescription());
     }

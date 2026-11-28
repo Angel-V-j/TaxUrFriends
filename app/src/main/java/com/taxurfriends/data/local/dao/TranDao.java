@@ -14,6 +14,10 @@ import java.util.List;
 public interface TranDao {
     @Query("SELECT * FROM transactions WHERE subId = :subId")
     LiveData<List<TranEntity>> observeBySub(String subId);
+
+    @Query("SELECT * FROM transactions WHERE personId = :personId")
+    LiveData<List<TranEntity>> observeByPerson(String personId);
+
     @Query("SELECT * FROM transactions WHERE ownerId = :ownerId")
     LiveData<List<TranEntity>> observeByOwner(String ownerId);
     @Query("SELECT * FROM transactions WHERE id = :tranId LIMIT 1")

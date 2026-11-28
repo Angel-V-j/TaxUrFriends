@@ -9,7 +9,7 @@ import com.taxurfriends.data.local.dao.PersonDao;
 import com.taxurfriends.data.local.mapper.PersonMapper;
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
-import com.taxurfriends.util.Callback;
+import com.taxurfriends.common.Callback;
 
 import java.util.List;
 import java.util.concurrent.Executor;

@@ -9,9 +9,8 @@ import com.taxurfriends.data.local.dao.TranDao;
 import com.taxurfriends.data.local.mapper.TranMapper;
 import com.taxurfriends.domain.model.Transaction;
 import com.taxurfriends.domain.repo.TranRepo;
-import com.taxurfriends.util.Callback;
+import com.taxurfriends.common.Callback;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -39,6 +38,16 @@ public class TranLocalRepo implements TranRepo {
     public LiveData<List<Transaction>> observeBySub(String subId) {
         return Transformations.map(
                 tranDao.observeBySub(subId),
+                e -> e.stream()
+                        .map(TranMapper::toDomain)
+                        .collect(Collectors.toList())
+        );
+    }
+
+    @Override
+    public LiveData<List<Transaction>> observeByPerson(String personId) {
+        return Transformations.map(
+                tranDao.observeByPerson(personId),
                 e -> e.stream()
                         .map(TranMapper::toDomain)
                         .collect(Collectors.toList())

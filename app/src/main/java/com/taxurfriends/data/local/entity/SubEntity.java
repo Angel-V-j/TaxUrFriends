@@ -38,6 +38,8 @@ public class SubEntity {
     private String ownerId;
     @NonNull
     private String personId;
+    @NonNull
+    private String name;
     private int amount;
     private int billPeriod;
     @NonNull
@@ -46,11 +48,12 @@ public class SubEntity {
     private long startDate;
     private boolean isActive;
 
-    public SubEntity(@NonNull String id, @NonNull String ownerId, @NonNull String personId, int amount,
+    public SubEntity(@NonNull String id, @NonNull String ownerId, @NonNull String personId, @NonNull String name, int amount,
                      int billPeriod, @NonNull PeriodType perType, long nextDate, long startDate, boolean isActive) {
         this.id = id;
         this.ownerId = ownerId;
         this.personId = personId;
+        this.name = name;
         this.amount = amount;
         this.billPeriod = billPeriod;
         this.perType = perType;
@@ -84,6 +87,15 @@ public class SubEntity {
 
     public void setPersonId(@NonNull String personId) {
         this.personId = personId;
+    }
+
+    @NonNull
+    public String getName() {
+        return name;
+    }
+
+    public void setName(@NonNull String name) {
+        this.name = name;
     }
 
     public int getAmount() {

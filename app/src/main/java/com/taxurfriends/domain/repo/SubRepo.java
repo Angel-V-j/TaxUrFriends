@@ -3,7 +3,7 @@ package com.taxurfriends.domain.repo;
 import androidx.lifecycle.LiveData;
 
 import com.taxurfriends.domain.model.Subscription;
-import com.taxurfriends.util.Callback;
+import com.taxurfriends.common.Callback;
 
 import java.util.List;
 

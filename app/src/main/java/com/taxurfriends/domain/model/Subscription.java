@@ -5,6 +5,7 @@ public class Subscription {
     private String id;
     private String userId;
     private String personId;
+    private String name = "";
     private int amount;
     private int billPeriod;
     private PeriodType perType;
@@ -14,10 +15,11 @@ public class Subscription {
 
     public Subscription() {}
 
-    public Subscription(String id, String userId, String personId, int amount, int billPeriod, PeriodType perType, long nextDate, long startDate, boolean isActive) {
+    public Subscription(String id, String userId, String personId, String name, int amount, int billPeriod, PeriodType perType, long nextDate, long startDate, boolean isActive) {
         this.id = id;
         this.userId = userId;
         this.personId = personId;
+        this.name = name;
         this.amount = amount;
         this.billPeriod = billPeriod;
         this.perType = perType;
@@ -37,6 +39,14 @@ public class Subscription {
 
     public String getPersonId() {
         return personId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getAmount() {

@@ -2,7 +2,9 @@ package com.taxurfriends.data.local;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
+import androidx.room.migration.Migration;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
@@ -26,11 +28,20 @@ import java.util.concurrent.Executors;
                 SubEntity.class,
                 TranEntity.class
         },
-        version = 1,
+        version = 2,
         exportSchema = false
 )
 @TypeConverters(PeriodTypeConverters.class)
 public abstract class LocalDB extends RoomDatabase {
+        static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+                @Override
+                public void migrate(@NonNull androidx.sqlite.db.SupportSQLiteDatabase database) {
+                        database.execSQL(
+                                "ALTER TABLE subscriptions ADD COLUMN name TEXT NOT NULL DEFAULT ''"
+                        );
+                }
+        };
+
         private static LocalDB instance;
         private final ExecutorService databaseExecutor =
                 Executors.newSingleThreadExecutor();
@@ -41,7 +52,9 @@ public abstract class LocalDB extends RoomDatabase {
         public static synchronized LocalDB getInstance(Context context) {
                 if (instance == null)
                         instance = Room.databaseBuilder(context.getApplicationContext(),
-                                LocalDB.class, "tax_friends_db.db").build();
+                                LocalDB.class, "tax_friends_db.db")
+                                .addMigrations(MIGRATION_1_2)
+                                .build();
 
 
                 return instance;

@@ -1,10 +1,13 @@
 package com.taxurfriends.data.local.entity;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
+
+import com.taxurfriends.domain.model.BillingType;
 
 @Entity(tableName = "transactions",
         foreignKeys = {
@@ -25,6 +28,7 @@ import androidx.room.PrimaryKey;
         },
         indices = {
                 @Index(value = "ownerId"),
+                @Index(value = "personId"),
                 @Index(value = "subId")
         }
 )
@@ -35,19 +39,24 @@ public class TranEntity {
     @NonNull
     private String ownerId;
     @NonNull
+    private String personId;
+    @NonNull
     private String subId;
     private int amount;
-    private boolean isBilling;
+    @NonNull
+    @ColumnInfo(name = "isBilling")
+    private BillingType billingType;
     private long date;
     private String description;
 
-    public TranEntity(@NonNull String id, @NonNull String ownerId, @NonNull String subId,
-                      boolean isBilling, long date, String description) {
+    public TranEntity(@NonNull String id, @NonNull String ownerId, @NonNull String personId, @NonNull String subId,
+                      int amount, @NonNull BillingType billingType, long date, String description) {
         this.id = id;
         this.ownerId = ownerId;
+        this.personId = personId;
         this.subId = subId;
         this.amount = amount;
-        this.isBilling = isBilling;
+        this.billingType = billingType;
         this.date = date;
         this.description = description;
     }
@@ -69,6 +78,14 @@ public class TranEntity {
     public void setOwnerId(@NonNull String ownerId) {
         this.ownerId = ownerId;
     }
+    @NonNull
+    public String getPersonId() {
+        return personId;
+    }
+
+    public void setPersonId(@NonNull String personId) {
+        this.personId = personId;
+    }
 
     @NonNull
     public String getSubId() {
@@ -87,12 +104,13 @@ public class TranEntity {
         this.amount = amount;
     }
 
-    public boolean getIsBilling() {
-        return isBilling;
+    @NonNull
+    public BillingType getBillingType() {
+        return billingType;
     }
 
-    public void setIsBilling(boolean isBilling) {
-        this.isBilling = isBilling;
+    public void setBillingType(@NonNull BillingType billingType) {
+        this.billingType = billingType;
     }
 
     public long getDate() {

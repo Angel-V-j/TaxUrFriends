@@ -6,13 +6,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import com.taxurfriends.data.local.dao.SubDao;
-import com.taxurfriends.data.local.mapper.PersonMapper;
 import com.taxurfriends.data.local.mapper.SubMapper;
 import com.taxurfriends.domain.model.Subscription;
 import com.taxurfriends.domain.repo.SubRepo;
-import com.taxurfriends.util.Callback;
+import com.taxurfriends.common.Callback;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
