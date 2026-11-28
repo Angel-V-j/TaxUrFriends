@@ -1,4 +1,4 @@
-package com.taxurfriends.util;
+package com.taxurfriends.common;
 
 import java.util.UUID;
 

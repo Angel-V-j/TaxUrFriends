@@ -1,4 +1,4 @@
-package com.taxurfriends.util;
+package com.taxurfriends.common;
 
 public enum OperationStatus {
     IDLE,

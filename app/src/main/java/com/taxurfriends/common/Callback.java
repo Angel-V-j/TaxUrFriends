@@ -1,4 +1,4 @@
-package com.taxurfriends.util;
+package com.taxurfriends.common;
 
 public interface Callback {
     void onSuccess(String s);
