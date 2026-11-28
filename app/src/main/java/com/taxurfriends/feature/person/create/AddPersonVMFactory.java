@@ -4,22 +4,20 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.taxurfriends.domain.repo.PersonRepo;
-public final class AddPersonVMFactory implements ViewModelProvider.Factory {
+import com.taxurfriends.feature.BaseVMFactory;
+
+public final class AddPersonVMFactory extends BaseVMFactory<AddPersonVM> {
     private final PersonRepo personRepo;
     private final String ownerId;
 
     public AddPersonVMFactory(PersonRepo personRepo, String ownerId) {
+        super(AddPersonVM.class);
         this.personRepo = personRepo;
         this.ownerId = ownerId;
     }
 
-    @NonNull
     @Override
-    @SuppressWarnings("unchecked")
-    public <T extends androidx.lifecycle.ViewModel> T create(@NonNull Class<T> modelClass) {
-        if (modelClass.isAssignableFrom(AddPersonVM.class)) {
-            return (T) new AddPersonVM(personRepo, ownerId);
-        }
-        throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());
+    protected AddPersonVM createViewModel() {
+        return new AddPersonVM(personRepo, ownerId);
     }
 }

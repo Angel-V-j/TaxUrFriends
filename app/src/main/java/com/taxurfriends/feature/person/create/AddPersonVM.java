@@ -1,6 +1,6 @@
 package com.taxurfriends.feature.person.create;
 
-import static com.taxurfriends.util.IdGen.genId;
+import static com.taxurfriends.common.IdGen.genId;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -8,8 +8,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
-import com.taxurfriends.util.Callback;
-import com.taxurfriends.util.OperationStatus;
+import com.taxurfriends.common.Callback;
+import com.taxurfriends.common.OperationStatus;
 
 public class AddPersonVM extends ViewModel {
     private final MutableLiveData<AddPerState> state;

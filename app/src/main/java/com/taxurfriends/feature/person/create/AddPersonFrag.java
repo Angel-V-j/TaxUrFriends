@@ -20,7 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.taxurfriends.R;
 import com.taxurfriends.data.local.LocalDB;
 import com.taxurfriends.data.local.repo.PersonLocalRepo;
-import com.taxurfriends.util.OperationStatus;
+import com.taxurfriends.common.OperationStatus;
 
 public class AddPersonFrag extends Fragment {
     private static final String ARG_OWNER_ID = "owner_id";
