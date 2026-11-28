@@ -39,7 +39,7 @@ public class AddPersonVM extends ViewModel {
     }
 
     private Person createPerson(String name, String info) {
-        return new Person(genId(),ownerId, name, info);
+        return new Person(genId(), ownerId, name, info);
     }
 
     private void savePerson(Person tempPerson, String name, String info) {
