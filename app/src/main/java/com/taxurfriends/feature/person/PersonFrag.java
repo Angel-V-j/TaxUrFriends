@@ -26,11 +26,16 @@ import com.taxurfriends.domain.model.Transaction;
 import com.taxurfriends.domain.repo.PersonRepo;
 import com.taxurfriends.domain.repo.SubRepo;
 import com.taxurfriends.domain.repo.TranRepo;
+import com.taxurfriends.feature.subscription.create.AddSubFrag;
+import com.taxurfriends.feature.transaction.create.AddTranFrag;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class PersonFrag extends Fragment {
+    private static final String ARG_OWNER_ID = "owner_id";
+    private String ownerId;
     private TextView personName, personWallet, personInfo, statusTextSub, statusTextTran;
     private SubAdapter subAdapter;
     private TranAdapter tranAdapter;
@@ -41,6 +46,14 @@ public class PersonFrag extends Fragment {
     private final List<Subscription> subs = new ArrayList<>();
     private final List<Transaction> trans = new ArrayList<>();
     private PersonVM vm;
+
+    public static PersonFrag newInstance(String ownerId) {
+        PersonFrag fragment = new PersonFrag();
+        Bundle arguments = new Bundle();
+        arguments.putString(ARG_OWNER_ID, ownerId);
+        fragment.setArguments(arguments);
+        return fragment;
+    }
 
     @Nullable
     @Override
@@ -71,14 +84,17 @@ public class PersonFrag extends Fragment {
         subAdapter = new SubAdapter(subs);
         tranAdapter = new TranAdapter(trans, subs);
 
-        subRecycler.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        ownerId = requireArguments().getString(ARG_OWNER_ID);
+        if (ownerId == null || ownerId.trim().isEmpty())
+            throw new IllegalStateException("PersonFrag requires an owner ID");
+
+        subRecycler.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         tranRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         subRecycler.setAdapter(subAdapter);
         tranRecycler.setAdapter(tranAdapter);
 
-        addSub.setOnClickListener(v -> openSubFrag());
-        addTran.setOnClickListener(v -> openTranFrag());
+        addSub.setOnClickListener(v -> openAddSubFrag());
+        addTran.setOnClickListener(v -> openAddTranFrag());
         editPerson.setOnClickListener(v -> setEditPerson());
         delPerson.setOnClickListener(v -> setDelPerson());
     }
@@ -92,6 +108,7 @@ public class PersonFrag extends Fragment {
         vm = new ViewModelProvider(this, factory).get(PersonVM.class);
         vm.getState().observe(getViewLifecycleOwner(), this::renderState);
         vm.init();
+        this.person = Objects.requireNonNull(vm.getState().getValue()).getPerson();
     }
 
     private void renderState(PersonVM.PersonState state) {
@@ -140,12 +157,20 @@ public class PersonFrag extends Fragment {
         tranAdapter.updateAdapter(this.trans, this.subs);
     }
 
-    private void openSubFrag() {
-        //TODO Направи SubFrag и го отвори от тук
+    private void openAddSubFrag() {
+        AddSubFrag fragment = AddSubFrag.newInstance(ownerId, person.getId());
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack("person_to_add_sub")
+                .commit();
     }
 
-    private void openTranFrag() {
-        //TODO Направи TranFrag и го отвори от тук
+    private void openAddTranFrag() {
+        AddTranFrag fragment = AddTranFrag.newInstance(ownerId, person.getId());
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack("person_to_add_tran")
+                .commit();
     }
 
     private void setEditPerson() {

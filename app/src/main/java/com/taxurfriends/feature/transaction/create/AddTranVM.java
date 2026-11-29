@@ -9,28 +9,37 @@ import androidx.lifecycle.ViewModel;
 import com.taxurfriends.common.Callback;
 import com.taxurfriends.common.OperationStatus;
 import com.taxurfriends.domain.model.BillingType;
+import com.taxurfriends.domain.model.Subscription;
 import com.taxurfriends.domain.model.Transaction;
+import com.taxurfriends.domain.repo.SubRepo;
 import com.taxurfriends.domain.repo.TranRepo;
+
+import java.util.List;
 
 public class AddTranVM extends ViewModel {
     private final MutableLiveData<AddTranState> state = new MutableLiveData<>();
     private final TranRepo tranRepo;
+    private final SubRepo subRepo;
     private final String ownerId;
     private final String personId;
-    private final String subId;
+    private final LiveData<List<Subscription>> subscriptions;
 
-    public AddTranVM(TranRepo tranRepo, String ownerId, String personId, String subId) {
+    public AddTranVM(TranRepo tranRepo, SubRepo subRepo, String ownerId, String personId) {
         this.tranRepo = tranRepo;
+        this.subRepo = subRepo;
         this.ownerId = ownerId;
         this.personId = personId;
-        this.subId = subId;
+        this.subscriptions = subRepo.observeByOwner(ownerId);
         state.setValue(AddTranState.idle());
     }
 
     public LiveData<AddTranState> getState() { return state; }
 
-    public void onValueChanged(int amount, BillingType billingType, long date, String description) {
-        state.setValue(AddTranState.idle(amount, billingType, date, description));
+    public LiveData<List<Subscription>> getSubscriptions() { return subscriptions; }
+
+    public void onValueChanged(int amount, BillingType billingType, long date,
+                               String description, String subId) {
+        state.setValue(AddTranState.idle(amount, billingType, date, description, subId));
     }
 
     public void onSaveClicked() {
@@ -38,7 +47,7 @@ public class AddTranVM extends ViewModel {
         if (current == null) return;
 
         Transaction transaction = new Transaction(
-                genId(), ownerId, personId, subId,
+                genId(), ownerId, personId, current.getSubId(),
                 current.getAmount(), current.getBillingType(),
                 current.getDate(), current.getDescription()
         );
@@ -61,15 +70,16 @@ public class AddTranVM extends ViewModel {
         private final BillingType billingType;
         private final long date;
         private final String description;
+        private final String subId;
         private final String resultMessage;
 
         private AddTranState(OperationStatus status) {
-            this(status, null, 0, BillingType.PAYMENT, 0L, "", "");
+            this(status, null, 0, BillingType.PAYMENT, 0L, "", "", "");
         }
 
         private AddTranState(OperationStatus status, int amount, BillingType billingType,
-                             long date, String description) {
-            this(status, null, amount, billingType, date, description, "");
+                             long date, String description, String subId) {
+            this(status, null, amount, billingType, date, description, subId, "");
         }
 
         private AddTranState(OperationStatus status, Transaction transaction, String message) {
@@ -77,26 +87,28 @@ public class AddTranVM extends ViewModel {
                     transaction == null ? 0 : transaction.getAmount(),
                     transaction == null ? BillingType.PAYMENT : transaction.getBillingType(),
                     transaction == null ? 0L : transaction.getDate(),
-                    transaction == null ? "" : transaction.getDescription(), message);
+                    transaction == null ? "" : transaction.getDescription(),
+                    transaction == null ? "" : transaction.getSubId(), message);
         }
 
         private AddTranState(OperationStatus status, Transaction transaction, int amount,
                              BillingType billingType, long date, String description,
-                             String resultMessage) {
+                             String subId, String resultMessage) {
             this.status = status;
             this.transaction = transaction;
             this.amount = amount;
             this.billingType = billingType == null ? BillingType.PAYMENT : billingType;
             this.date = date;
             this.description = description == null ? "" : description;
+            this.subId = subId == null ? "" : subId;
             this.resultMessage = resultMessage == null ? "" : resultMessage;
         }
 
         public static AddTranState idle() { return new AddTranState(OperationStatus.IDLE); }
 
         public static AddTranState idle(int amount, BillingType billingType,
-                                        long date, String description) {
-            return new AddTranState(OperationStatus.IDLE, amount, billingType, date, description);
+                                        long date, String description, String subId) {
+            return new AddTranState(OperationStatus.IDLE, amount, billingType, date, description, subId);
         }
 
         public static AddTranState loading(Transaction transaction) {
@@ -117,6 +129,7 @@ public class AddTranVM extends ViewModel {
         public BillingType getBillingType() { return billingType; }
         public long getDate() { return date; }
         public String getDescription() { return description; }
+        public String getSubId() { return subId; }
         public String getResultMessage() { return resultMessage; }
     }
 }
