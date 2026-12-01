@@ -81,7 +81,7 @@ public class TranAdapter extends RecyclerView.Adapter<TranAdapter.TranViewHolder
 
             type.setText(tran.getBillingType().name());
             amount.setText(tran.getAmount() + " €");
-            date.setText(String.valueOf(Math.toIntExact(tran.getDate())));
+            date.setText(String.valueOf(tran.getDate()));
         }
     }
 }

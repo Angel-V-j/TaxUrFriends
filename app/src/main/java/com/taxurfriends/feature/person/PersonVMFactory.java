@@ -10,17 +10,17 @@ public class PersonVMFactory extends BaseVMFactory<PersonVM> {
     private final PersonRepo personRepo;
     private final SubRepo subRepo;
     private final TranRepo tranRepo;
-    private final Person person;
-    protected PersonVMFactory(PersonRepo personRepo, SubRepo subRepo, TranRepo tranRepo, Person person) {
+    private final String personId;
+    protected PersonVMFactory(PersonRepo personRepo, SubRepo subRepo, TranRepo tranRepo, String personId) {
         super(PersonVM.class);
         this.personRepo = personRepo;
         this.subRepo = subRepo;
         this.tranRepo = tranRepo;
-        this.person = person;
+        this.personId = personId;
     }
 
     @Override
     protected PersonVM createViewModel() {
-        return new PersonVM(personRepo, subRepo, tranRepo, person);
+        return new PersonVM(personRepo, subRepo, tranRepo, personId);
     }
 }

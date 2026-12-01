@@ -19,6 +19,7 @@ import com.taxurfriends.data.local.LocalDB;
 import com.taxurfriends.data.local.repo.PersonLocalRepo;
 import com.taxurfriends.domain.model.Person;
 import com.taxurfriends.domain.repo.PersonRepo;
+import com.taxurfriends.feature.person.PersonFrag;
 import com.taxurfriends.feature.person.create.AddPersonFrag;
 import com.taxurfriends.common.OperationStatus;
 
@@ -68,7 +69,11 @@ public class HomeFrag extends Fragment {
 
         peopleList.setOnItemClickListener((parent, itemView, position, id) -> {
             Person selectedPerson = displayedPeople.get(position);
-            // TODO Open PersonProfileFragment with selectedPerson.getId().
+            PersonFrag fragment = PersonFrag.newInstance(ownerId, selectedPerson.getId());
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack("home_to_person")
+                    .commit();
         });
 
         addPersonButton.setOnClickListener(v -> {

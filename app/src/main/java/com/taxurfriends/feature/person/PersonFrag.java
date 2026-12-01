@@ -35,7 +35,9 @@ import java.util.Objects;
 
 public class PersonFrag extends Fragment {
     private static final String ARG_OWNER_ID = "owner_id";
+    private static final String ARG_PERSON_ID = "person_id";
     private String ownerId;
+    private String personId;
     private TextView personName, personWallet, personInfo, statusTextSub, statusTextTran;
     private SubAdapter subAdapter;
     private TranAdapter tranAdapter;
@@ -47,10 +49,11 @@ public class PersonFrag extends Fragment {
     private final List<Transaction> trans = new ArrayList<>();
     private PersonVM vm;
 
-    public static PersonFrag newInstance(String ownerId) {
+    public static PersonFrag newInstance(String ownerId, String personId) {
         PersonFrag fragment = new PersonFrag();
         Bundle arguments = new Bundle();
         arguments.putString(ARG_OWNER_ID, ownerId);
+        arguments.putString(ARG_PERSON_ID, personId);
         fragment.setArguments(arguments);
         return fragment;
     }
@@ -88,6 +91,10 @@ public class PersonFrag extends Fragment {
         if (ownerId == null || ownerId.trim().isEmpty())
             throw new IllegalStateException("PersonFrag requires an owner ID");
 
+        personId = requireArguments().getString(ARG_PERSON_ID);
+        if (personId == null || personId.trim().isEmpty())
+            throw new IllegalStateException("PersonFrag requires an person ID");
+
         subRecycler.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         tranRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         subRecycler.setAdapter(subAdapter);
@@ -104,17 +111,17 @@ public class PersonFrag extends Fragment {
         PersonRepo personRepo = new PersonLocalRepo(db.personDao(), db.getQueryExecutor());
         SubRepo subRepo = new SubLocalRepo(db.subDao(), db.getQueryExecutor());
         TranRepo tranRepo = new TranLocalRepo(db.tranDao(), db.getQueryExecutor());
-        PersonVMFactory factory = new PersonVMFactory(personRepo, subRepo, tranRepo, person);
+        PersonVMFactory factory = new PersonVMFactory(personRepo, subRepo, tranRepo, personId);
         vm = new ViewModelProvider(this, factory).get(PersonVM.class);
         vm.getState().observe(getViewLifecycleOwner(), this::renderState);
         vm.init();
-        this.person = Objects.requireNonNull(vm.getState().getValue()).getPerson();
     }
 
     private void renderState(PersonVM.PersonState state) {
         if (state.getStatus() == OperationStatus.LOADING) {
             statusTextSub.setText("Loading...");
             statusTextTran.setText("Loading...");
+            this.person = Objects.requireNonNull(vm.getState().getValue()).getPerson();
             return;
         }
 
@@ -163,6 +170,7 @@ public class PersonFrag extends Fragment {
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack("person_to_add_sub")
                 .commit();
+        //TODO В момента отваря AddSubFrag, което е добре за тестване, но накрая трябва да отваря SubFrag, който ще показва всички сегашни Subscription-и на Потребителя, от които ще може той да избира
     }
 
     private void openAddTranFrag() {

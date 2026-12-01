@@ -11,33 +11,31 @@ import com.taxurfriends.domain.model.Transaction;
 import com.taxurfriends.domain.repo.PersonRepo;
 import com.taxurfriends.domain.repo.SubRepo;
 import com.taxurfriends.domain.repo.TranRepo;
-import com.taxurfriends.feature.home.HomeVM;
 
 import java.util.Collections;
 import java.util.List;
 
 public class PersonVM extends ViewModel {
     private final MediatorLiveData<PersonState> state;
+    private final String personId;
     private final PersonRepo personRepo;
     private final SubRepo subRepo;
     private final TranRepo tranRepo;
-    private final Person person;
+    private LiveData<Person> personSource;
     private LiveData<List<Subscription>> subsSource;
     private LiveData<List<Transaction>> transSource;
+    private Person person;
     private List<Subscription> latestSubs = Collections.emptyList();
     private List<Transaction> latestTrans = Collections.emptyList();
+    private boolean personLoaded, subsLoaded, transLoaded, initialized;
 
-    private boolean subsLoaded;
-    private boolean transLoaded;
-    private boolean initialized;
-
-    public PersonVM(PersonRepo personRepo, SubRepo subRepo, TranRepo tranRepo, Person person) {
+    public PersonVM(PersonRepo personRepo, SubRepo subRepo, TranRepo tranRepo, String personId) {
         this.state = new MediatorLiveData<>();
-        this.person = person;
+        this.personId = personId;
         this.personRepo = personRepo;
         this.subRepo = subRepo;
         this.tranRepo = tranRepo;
-        state.setValue(PersonState.loading(person));
+        state.setValue(PersonState.idle(personId));
     }
 
     public LiveData<PersonState> getState() {
@@ -49,8 +47,9 @@ public class PersonVM extends ViewModel {
             return;
         initialized = true;
 
-        subsSource = subRepo.observeByPerson(person.getId());
-        transSource = tranRepo.observeByPerson(person.getId());
+        observePerson();
+        subsSource = subRepo.observeByPerson(personId);
+        transSource = tranRepo.observeByPerson(personId);
         state.addSource(subsSource, values -> {
             latestSubs = values == null
                     ? Collections.emptyList()
@@ -69,8 +68,19 @@ public class PersonVM extends ViewModel {
         });
     }
 
+    private void observePerson() {
+        personSource = personRepo.observeById(personId);
+        state.addSource(personSource, v -> {
+            if (v != null) {
+                person = v;
+                personLoaded = true;
+                publishState();
+            }
+        });
+    }
+
     private void publishState() {
-        if (!subsLoaded || !transLoaded) {
+        if (!personLoaded || !subsLoaded || !transLoaded) {
             state.setValue(PersonState.loading(person, latestSubs, latestTrans));
             return;
         }
@@ -79,7 +89,10 @@ public class PersonVM extends ViewModel {
     }
 
     public void retryLoading() {
-        state.setValue(PersonState.loading(person));
+        state.setValue(PersonState.idle(personId));
+
+        if (person != null)
+            state.removeSource(personSource);
 
         if (subsSource != null)
             state.removeSource(subsSource);
@@ -103,34 +116,47 @@ public class PersonVM extends ViewModel {
     public static class PersonState {
         private final OperationStatus status;
         private final Person person;
+        private final String personId;
         private final List<Subscription> subscriptions;
         private final List<Transaction> transactions;
-        private final String errorMessage;
+        private final String message;
 
+        private PersonState(OperationStatus status, String personId,
+                            List<Subscription> subscriptions,
+                            List<Transaction> transactions) {
+            this.status = status;
+            this.person = null;
+            this.personId = personId;
+            this.subscriptions = subscriptions;
+            this.transactions = transactions;
+            this.message = "";
+        }
         private PersonState(OperationStatus status, Person person,
                             List<Subscription> subscriptions,
                             List<Transaction> transactions) {
             this.status = status;
             this.person = person;
+            this.personId = person.getId();
             this.subscriptions = subscriptions;
             this.transactions = transactions;
-            this.errorMessage = "";
+            this.message = "";
         }
 
         private PersonState(OperationStatus status, Person person,
                             List<Subscription> subscriptions,
                             List<Transaction> transactions,
-                            String errorMessage) {
+                            String message) {
             this.status = status;
             this.person = person;
+            this.personId = person.getId();
             this.subscriptions = subscriptions;
             this.transactions = transactions;
-            this.errorMessage = errorMessage;
+            this.message = message;
         }
 
 
-        public static PersonState loading(Person person) {
-            return new PersonState(OperationStatus.LOADING, person, Collections.emptyList(), Collections.emptyList());
+        public static PersonState idle(String personId) {
+            return new PersonState(OperationStatus.LOADING, personId, Collections.emptyList(), Collections.emptyList());
         }
 
         public static PersonState loading(Person person, List<Subscription> subs, List<Transaction> trans) {
@@ -140,7 +166,6 @@ public class PersonVM extends ViewModel {
         public static PersonState success(Person person, List<Subscription> subs, List<Transaction> trans) {
             return new PersonState(OperationStatus.SUCCESS, person, subs, trans);
         }
-
         public static PersonState error(Person person, List<Subscription> subs, List<Transaction> trans, String errorMsg) {
             return new PersonState(OperationStatus.ERROR, person, subs, trans, errorMsg);
         }
@@ -161,8 +186,12 @@ public class PersonVM extends ViewModel {
             return transactions;
         }
 
-        public String getErrorMessage() {
-            return errorMessage;
+        public String getMessage() {
+            return message;
+        }
+
+        public String getPersonId() {
+            return personId;
         }
     }
 }

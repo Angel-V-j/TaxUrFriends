@@ -1,5 +1,6 @@
 package com.taxurfriends.data.local.repo;
 
+import static com.taxurfriends.data.local.mapper.PersonMapper.toDomain;
 import static com.taxurfriends.data.local.mapper.PersonMapper.toEntity;
 
 import androidx.lifecycle.LiveData;
@@ -13,6 +14,7 @@ import com.taxurfriends.common.Callback;
 
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class PersonLocalRepo implements PersonRepo {
@@ -35,6 +37,11 @@ public class PersonLocalRepo implements PersonRepo {
     }
 
     @Override
+    public LiveData<Person> observeById(String personId) {
+        return Transformations.map(personDao.observeById(personId), PersonMapper::toDomain);
+    }
+
+    @Override
     public void save(Person person, Callback callback) {
         executor.execute(() -> {
             try {
@@ -45,6 +52,7 @@ public class PersonLocalRepo implements PersonRepo {
             }
         });
     }
+
 
     @Override
     public void del(String personId, Callback callback) {

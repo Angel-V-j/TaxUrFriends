@@ -14,7 +14,7 @@ public interface PersonDao {
     @Query("SELECT * FROM people WHERE ownerId = :ownerId")
     LiveData<List<PersonEntity>> observeByOwner(String ownerId);
     @Query("SELECT * FROM people WHERE id = :personId")
-    PersonEntity findById(String personId);
+    LiveData<PersonEntity> observeById(String personId);
     @Upsert
     void save(PersonEntity person);
     @Delete
